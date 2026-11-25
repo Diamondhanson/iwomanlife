@@ -62,6 +62,7 @@ function MentorsGallery() {
                   alt={m.alt}
                   fill
                   className="object-cover grayscale transition-[filter] duration-300 group-hover:grayscale-0"
+                  style={m.position ? { objectPosition: m.position } : undefined}
                   sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 22vw"
                 />
               </div>
@@ -71,9 +72,11 @@ function MentorsGallery() {
               <p className="font-blueprint mt-1 text-[10px] uppercase leading-snug tracking-[0.14em] text-iw-purple/55 sm:text-[11px] sm:tracking-[0.16em]">
                 {m.kind}
               </p>
-              <p className="font-blueprint mt-1.5 text-[11px] leading-snug text-iw-purple/75 sm:text-xs">
-                {m.title}
-              </p>
+              {m.title ? (
+                <p className="font-blueprint mt-1.5 text-[11px] leading-snug text-iw-purple/75 sm:text-xs">
+                  {m.title}
+                </p>
+              ) : null}
             </article>
           </li>
         ))}

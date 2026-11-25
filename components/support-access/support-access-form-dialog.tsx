@@ -8,22 +8,14 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useState,
-  type FormEvent,
-} from "react";
+import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
 import {
   SupportPaymentDetailPanel,
   type SupportPaymentMethod,
 } from "./support-payment-details";
 import {
-  COHORT_AMOUNT_TIERS,
   CONTRIBUTION_LABELS,
-  SPONSOR_AMOUNT_TIERS,
-  STRATEGIC_BUDGET_RANGES,
+  SUPPORT_AMOUNT_TIERS,
   type SupportContributionKind,
 } from "./support-access-data";
 
@@ -130,10 +122,6 @@ export function SupportAccessFormDialog({
   const [amountMode, setAmountMode] = useState<"preset" | "custom">("preset");
   const [presetAmount, setPresetAmount] = useState<number | null>(null);
   const [customAmount, setCustomAmount] = useState("");
-  const [orgType, setOrgType] = useState("");
-  const [csrFocus, setCsrFocus] = useState("");
-  const [budgetRange, setBudgetRange] = useState("");
-  const [programType, setProgramType] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
@@ -147,10 +135,6 @@ export function SupportAccessFormDialog({
     setAmountMode("preset");
     setPresetAmount(null);
     setCustomAmount("");
-    setOrgType("");
-    setCsrFocus("");
-    setBudgetRange("");
-    setProgramType("");
     setError(null);
     setSuccess(false);
     setSelectedPaymentMethod(null);
@@ -172,9 +156,6 @@ export function SupportAccessFormDialog({
       setPresetAmount(initialAmountUsd);
       setAmountMode("preset");
       setCustomAmount("");
-    } else if (contributionKind === "custom-amount") {
-      setAmountMode("custom");
-      setPresetAmount(null);
     } else {
       setPresetAmount(null);
       setAmountMode("preset");
@@ -190,8 +171,6 @@ export function SupportAccessFormDialog({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  const isStrategic = contributionKind === "strategic-partner";
-
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -199,48 +178,27 @@ export function SupportAccessFormDialog({
       setError("Please complete name or organization, email, and country.");
       return;
     }
-    if (isStrategic) {
-      if (!orgType.trim() || !budgetRange.trim()) {
-        setError("Please add organization type and estimated budget range.");
+    let amountNum: number | null = null;
+    if (amountMode === "custom") {
+      const n = Number.parseFloat(customAmount.replace(/,/g, ""));
+      if (Number.isNaN(n) || n <= 0) {
+        setError("Enter a valid contribution amount.");
         return;
       }
+      amountNum = n;
+    } else if (presetAmount != null) {
+      amountNum = presetAmount;
     } else {
-      let amountNum: number | null = null;
-      if (amountMode === "custom") {
-        const n = Number.parseFloat(customAmount.replace(/,/g, ""));
-        if (Number.isNaN(n) || n <= 0) {
-          setError("Enter a valid contribution amount.");
-          return;
-        }
-        amountNum = n;
-      } else if (presetAmount != null) {
-        amountNum = presetAmount;
-      } else {
-        setError("Select a tier amount or choose a custom amount.");
-        return;
-      }
-      console.log("[SupportAccess] Form submitted:", {
-        contributionKind,
-        name: name.trim(),
-        email: email.trim(),
-        country: country.trim(),
-        message: message.trim() || undefined,
-        amountUsd: amountNum,
-      });
-      setSuccess(true);
-      setSelectedPaymentMethod(null);
+      setError("Select an option or choose a custom amount.");
       return;
     }
-    console.log("[SupportAccess] Strategic partner inquiry:", {
+    console.log("[SupportAccess] Form submitted:", {
       contributionKind,
       name: name.trim(),
       email: email.trim(),
       country: country.trim(),
       message: message.trim() || undefined,
-      orgType: orgType.trim(),
-      csrFocus: csrFocus.trim() || undefined,
-      budgetRange,
-      programType: programType.trim() || undefined,
+      amountUsd: amountNum,
     });
     setSuccess(true);
     setSelectedPaymentMethod(null);
@@ -274,8 +232,8 @@ export function SupportAccessFormDialog({
               Support Access
             </h2>
             <p className="font-sans mt-0.5 text-xs text-iw-purple/65 sm:text-sm">
-              Tell us how you&apos;d like to contribute. We&apos;ll follow up with next
-              steps.
+              Tell us how you&apos;d like to contribute. We&apos;ll follow up
+              with next steps.
             </p>
           </div>
           <button
@@ -296,8 +254,8 @@ export function SupportAccessFormDialog({
                   Thank you
                 </p>
                 <p className="font-sans mt-3 text-sm text-iw-purple/75">
-                  Your details were recorded. Our team will contact you shortly to
-                  confirm alignment and share any next steps.
+                  Your details were recorded. Our team will contact you shortly
+                  to confirm alignment and share any next steps.
                 </p>
               </div>
               <button
@@ -311,7 +269,9 @@ export function SupportAccessFormDialog({
           ) : (
             <form onSubmit={submit} className="space-y-4">
               <label className="block">
-                <span className={labelClass}>Full name / organization name</span>
+                <span className={labelClass}>
+                  Full name / organization name
+                </span>
                 <input
                   className={inputClass}
                   value={name}
@@ -338,125 +298,59 @@ export function SupportAccessFormDialog({
                 </p>
               </div>
 
-              {!isStrategic ? (
-                <fieldset className="space-y-3">
-                  <legend className={labelClass}>Contribution amount (USD)</legend>
-                  <div className="flex flex-wrap gap-2">
-                    {contributionKind === "sponsor-woman" ||
-                    contributionKind === "custom-amount"
-                      ? SPONSOR_AMOUNT_TIERS.map((n) => (
-                          <button
-                            key={n}
-                            type="button"
-                            onClick={() => {
-                              setAmountMode("preset");
-                              setPresetAmount(n);
-                              setCustomAmount("");
-                            }}
-                            className={`rounded-full border px-4 py-2 font-sans text-sm font-medium transition-colors ${
-                              amountMode === "preset" && presetAmount === n
-                                ? "border-iw-gold bg-iw-gold/25 text-iw-purple"
-                                : "border-iw-purple/15 bg-iw-white text-iw-purple hover:border-iw-gold/50"
-                            }`}
-                          >
-                            ${n}
-                          </button>
-                        ))
-                      : null}
-                    {contributionKind === "fund-cohort"
-                      ? COHORT_AMOUNT_TIERS.map(({ label, amount }) => (
-                          <button
-                            key={amount}
-                            type="button"
-                            onClick={() => {
-                              setAmountMode("preset");
-                              setPresetAmount(amount);
-                              setCustomAmount("");
-                            }}
-                            className={`rounded-full border px-3 py-2 text-left font-sans text-xs font-medium transition-colors sm:text-sm ${
-                              amountMode === "preset" && presetAmount === amount
-                                ? "border-iw-gold bg-iw-gold/25 text-iw-purple"
-                                : "border-iw-purple/15 bg-iw-white text-iw-purple hover:border-iw-gold/50"
-                            }`}
-                          >
-                            {label}: ${amount}
-                          </button>
-                        ))
-                      : null}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAmountMode("custom");
-                        setPresetAmount(null);
-                      }}
-                      className={`rounded-full border px-4 py-2 font-sans text-sm font-medium transition-colors ${
-                        amountMode === "custom"
-                          ? "border-iw-gold bg-iw-gold/25 text-iw-purple"
-                          : "border-iw-purple/15 bg-iw-white text-iw-purple hover:border-iw-gold/50"
-                      }`}
-                    >
-                      Other amount
-                    </button>
-                  </div>
-                  {amountMode === "custom" ? (
-                    <label className="block pt-1">
-                      <span className="sr-only">Custom amount</span>
-                      <input
-                        className={inputClass}
-                        value={customAmount}
-                        onChange={(e) => setCustomAmount(e.target.value)}
-                        placeholder="Enter amount (USD)"
-                        inputMode="decimal"
-                      />
-                    </label>
-                  ) : null}
-                </fieldset>
-              ) : (
-                <div className="space-y-4 rounded-xl border border-iw-purple/10 bg-iw-mist/30 p-4">
-                  <label className="block">
-                    <span className={labelClass}>Organization type</span>
-                    <input
-                      className={inputClass}
-                      value={orgType}
-                      onChange={(e) => setOrgType(e.target.value)}
-                      placeholder="e.g. corporation, NGO, public sector"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className={labelClass}>CSR / impact focus</span>
-                    <input
-                      className={inputClass}
-                      value={csrFocus}
-                      onChange={(e) => setCsrFocus(e.target.value)}
-                      placeholder="Optional"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className={labelClass}>Estimated budget range</span>
-                    <select
-                      className={inputClass}
-                      value={budgetRange}
-                      onChange={(e) => setBudgetRange(e.target.value)}
-                    >
-                      <option value="">Select range</option>
-                      {STRATEGIC_BUDGET_RANGES.map((r) => (
-                        <option key={r} value={r}>
-                          {r}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className={labelClass}>Preferred program type</span>
-                    <input
-                      className={inputClass}
-                      value={programType}
-                      onChange={(e) => setProgramType(e.target.value)}
-                      placeholder="Optional"
-                    />
-                  </label>
+              <fieldset className="space-y-3">
+                <legend className={labelClass}>
+                  Contribution amount (USD)
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {SUPPORT_AMOUNT_TIERS[contributionKind].map(
+                    ({ label, amount }) => (
+                      <button
+                        key={amount}
+                        type="button"
+                        onClick={() => {
+                          setAmountMode("preset");
+                          setPresetAmount(amount);
+                          setCustomAmount("");
+                        }}
+                        className={`rounded-full border px-3 py-2 text-left font-sans text-xs font-medium transition-colors sm:text-sm ${
+                          amountMode === "preset" && presetAmount === amount
+                            ? "border-iw-gold bg-iw-gold/25 text-iw-purple"
+                            : "border-iw-purple/15 bg-iw-white text-iw-purple hover:border-iw-gold/50"
+                        }`}
+                      >
+                        {label}: ${amount}
+                      </button>
+                    ),
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAmountMode("custom");
+                      setPresetAmount(null);
+                    }}
+                    className={`rounded-full border px-4 py-2 font-sans text-sm font-medium transition-colors ${
+                      amountMode === "custom"
+                        ? "border-iw-gold bg-iw-gold/25 text-iw-purple"
+                        : "border-iw-purple/15 bg-iw-white text-iw-purple hover:border-iw-gold/50"
+                    }`}
+                  >
+                    Other amount
+                  </button>
                 </div>
-              )}
+                {amountMode === "custom" ? (
+                  <label className="block pt-1">
+                    <span className="sr-only">Custom amount</span>
+                    <input
+                      className={inputClass}
+                      value={customAmount}
+                      onChange={(e) => setCustomAmount(e.target.value)}
+                      placeholder="Enter amount (USD)"
+                      inputMode="decimal"
+                    />
+                  </label>
+                ) : null}
+              </fieldset>
 
               <fieldset className="space-y-3">
                 <legend className={labelClass}>Payment method</legend>

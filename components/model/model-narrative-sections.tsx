@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import {
   COMMITMENT,
-  PERSPECTIVE,
   PROBLEM,
   WHAT_WE_DO,
 } from "./model-copy";
@@ -73,7 +72,26 @@ export function ModelNarrativeSections() {
             <p className="mb-6 font-sans text-lg leading-relaxed text-iw-purple/88">
               {WHAT_WE_DO.lead}
             </p>
-            <BulletList items={WHAT_WE_DO.bullets} />
+            <ol className="space-y-5">
+              {WHAT_WE_DO.items.map((item, idx) => (
+                <li key={item.title} className="flex gap-4">
+                  <span
+                    className="font-blueprint mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-iw-gold text-sm font-semibold text-iw-purple"
+                    aria-hidden
+                  >
+                    {idx + 1}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-lg font-semibold text-iw-purple sm:text-xl">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 font-sans text-base leading-relaxed text-iw-purple/80">
+                      {item.description}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
             <p className="mt-8 border-l-4 border-iw-gold/80 pl-5 font-sans text-base italic leading-relaxed text-iw-purple/80 sm:text-lg">
               {WHAT_WE_DO.closing}
             </p>
@@ -159,20 +177,6 @@ export function ModelNarrativeSections() {
               <p className="mb-8 font-sans text-base leading-relaxed text-white/88 sm:text-lg">
                 {PROBLEM.stats}
               </p>
-              <p className="mb-4 font-accent text-sm font-bold uppercase tracking-widest text-iw-gold">
-                {PROBLEM.lead}
-              </p>
-              <ul className="space-y-3 font-sans text-base leading-relaxed text-white/85 sm:text-lg">
-                {PROBLEM.bullets.map((item) => (
-                  <li key={item} className="flex gap-3">
-                    <span
-                      className="mt-2.5 size-1.5 shrink-0 rounded-full bg-iw-gold"
-                      aria-hidden
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
             <div className="flex flex-col justify-center">
               <div className="relative aspect-video overflow-hidden rounded-2xl ring-2 ring-iw-gold/35 ring-inset">
@@ -189,56 +193,34 @@ export function ModelNarrativeSections() {
               </p>
             </div>
           </motion.div>
-        </div>
-      </section>
-
-      <section
-        className="relative px-5 py-16 sm:px-8 sm:py-20 lg:py-24"
-        aria-labelledby="perspective-heading"
-      >
-        <div
-          className="pointer-events-none absolute inset-0 bg-iw-mist bg-iw-geometric-triangle opacity-[0.5]"
-          aria-hidden
-        />
-        <div className="relative mx-auto max-w-3xl text-center">
-          <motion.div
-            {...motionProps}
-            variants={fadeUp}
-            custom={0}
-            viewport={{ once: true, margin: "-60px" }}
-          >
-            <p className="font-accent mb-2 text-xs font-bold uppercase tracking-[0.32em] text-iw-purple/70">
-              Infrastructure, not events
-            </p>
-            <h2
-              id="perspective-heading"
-              className="font-display mb-8 text-3xl font-semibold tracking-tight text-iw-purple sm:text-4xl lg:text-5xl"
-            >
-              {PERSPECTIVE.title}
-            </h2>
-            <p className="mb-10 font-sans text-lg leading-relaxed text-iw-purple/88 sm:text-xl">
-              {PERSPECTIVE.lead}
-            </p>
-            <div className="mx-auto mb-10 grid max-w-xl gap-4 sm:grid-cols-2">
-              {PERSPECTIVE.bullets.map((b, idx) => (
-                <motion.div
-                  key={b}
-                  {...motionProps}
-                  variants={fadeUp}
-                  custom={idx + 1}
-                  viewport={{ once: true, margin: "-40px" }}
-                  className="rounded-xl border border-iw-purple/10 bg-iw-white/90 px-5 py-4 text-left shadow-sm"
+          <p className="mt-14 mb-6 font-accent text-sm font-bold uppercase tracking-widest text-iw-gold lg:mt-20">
+            {PROBLEM.lead}
+          </p>
+          <ol className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {PROBLEM.items.map((item, idx) => (
+              <motion.li
+                key={item.title}
+                {...motionProps}
+                variants={fadeUp}
+                custom={idx % 3}
+                viewport={{ once: true, margin: "-40px" }}
+                className="rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-sm sm:p-7"
+              >
+                <span
+                  className="font-blueprint text-3xl font-semibold tabular-nums text-iw-gold"
+                  aria-hidden
                 >
-                  <p className="font-accent text-sm font-bold uppercase tracking-wide text-iw-purple">
-                    {b}
-                  </p>
-                </motion.div>
-              ))}
-            </div>
-            <p className="font-sans text-lg leading-relaxed text-iw-purple/85 sm:text-xl">
-              {PERSPECTIVE.closing}
-            </p>
-          </motion.div>
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <h3 className="font-display mt-2 text-lg font-semibold text-white sm:text-xl">
+                  {item.title}
+                </h3>
+                <p className="mt-3 font-sans text-sm leading-relaxed text-white/82 sm:text-base">
+                  {item.description}
+                </p>
+              </motion.li>
+            ))}
+          </ol>
         </div>
       </section>
 

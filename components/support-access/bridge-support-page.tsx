@@ -4,8 +4,8 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import {
-  COHORT_AMOUNT_TIERS,
-  SPONSOR_AMOUNT_TIERS,
+  CONTRIBUTION_LABELS,
+  SUPPORT_AMOUNT_TIERS,
   SUPPORT_TIER_CARDS,
   WHY_SUPPORT_BULLETS,
   type SupportContributionKind,
@@ -28,9 +28,8 @@ export function BridgeSupportPage() {
   const tiersInView = useInView(tiersRef, { once: true, amount: 0.15 });
 
   const [formOpen, setFormOpen] = useState(false);
-  const [formKind, setFormKind] = useState<SupportContributionKind>(
-    "sponsor-woman",
-  );
+  const [formKind, setFormKind] =
+    useState<SupportContributionKind>("masterclass");
   const [formInitialAmount, setFormInitialAmount] = useState<number | null>(
     null,
   );
@@ -64,14 +63,15 @@ export function BridgeSupportPage() {
             <p>
               At IWOMAN, we understand a fundamental reality: the need for
               structured mentorship, personal development, and economic
-              empowerment among women is significantly greater than the number of
-              women who can currently afford access to it.
+              empowerment among women is significantly greater than the number
+              of women who can currently afford access to it.
             </p>
             <p>
               This is not a question of ambition or willingness—it is a question
-              of access. Support Access is our structured mechanism for expanding
-              participation and enabling more women to benefit from high-quality
-              development programmes, regardless of immediate financial capacity.
+              of access. Support Access is our structured mechanism for
+              expanding participation and enabling more women to benefit from
+              high-quality development programmes, regardless of immediate
+              financial capacity.
             </p>
             <p>
               Positioned at the intersection of inclusion and performance,
@@ -96,8 +96,8 @@ export function BridgeSupportPage() {
           </h2>
           <p className="font-sans mx-auto mt-5 max-w-2xl text-center text-base text-iw-purple/78 sm:text-lg">
             When access is limited, potential remains underutilized. When access
-            is expanded, outcomes multiply. Supporting women&apos;s development is
-            not a social gesture—it is a strategic investment in:
+            is expanded, outcomes multiply. Supporting women&apos;s development
+            is not a social gesture—it is a strategic investment in:
           </p>
           <ul className="font-sans mx-auto mt-8 max-w-xl list-disc space-y-2 pl-5 text-base text-iw-purple/85 sm:text-lg">
             {WHY_SUPPORT_BULLETS.map((item) => (
@@ -105,8 +105,8 @@ export function BridgeSupportPage() {
             ))}
           </ul>
           <p className="font-sans mx-auto mt-8 text-center text-base leading-relaxed text-iw-purple/78 sm:text-lg">
-            When a woman is equipped, the impact extends beyond the individual to
-            families, institutions, and entire economies.
+            When a woman is equipped, the impact extends beyond the individual
+            to families, institutions, and entire economies.
           </p>
         </div>
       </section>
@@ -130,7 +130,7 @@ export function BridgeSupportPage() {
 
           <motion.div
             ref={tiersRef}
-            className="mt-12 grid gap-8 lg:grid-cols-3 lg:gap-7"
+            className="mt-12 grid gap-8 md:grid-cols-2 lg:gap-7"
             initial={instant ? false : "hidden"}
             animate={instant || tiersInView ? "visible" : "hidden"}
             variants={{
@@ -160,117 +160,62 @@ export function BridgeSupportPage() {
                     <li key={b}>{b}</li>
                   ))}
                 </ul>
-                {tier.nominate ? (
-                  <p className="font-sans mt-4 text-sm leading-relaxed text-iw-purple/75 sm:text-base">
-                    {tier.nominate}
-                  </p>
-                ) : null}
-                <p className="font-sans mt-4 text-sm leading-relaxed text-iw-purple/72 sm:text-base">
-                  {tier.framework}
-                </p>
                 <p className="font-sans mt-5 text-sm font-medium text-iw-purple">
                   <span className="text-iw-gold">Ideal for:</span> {tier.ideal}
                 </p>
                 <div className="mt-6 border-t border-iw-purple/10 pt-6">
                   <p className="font-blueprint text-[10px] font-medium uppercase tracking-[0.2em] text-iw-purple/50">
-                    {tier.accessLabel}
+                    Sponsorship options
                   </p>
-                  {tier.kind === "sponsor-woman" ? (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {SPONSOR_AMOUNT_TIERS.map((n) => (
-                        <button
-                          key={n}
-                          type="button"
-                          onClick={() => openSupportForm("sponsor-woman", n)}
-                          className="rounded-full border border-iw-purple/14 bg-iw-mist/50 px-3 py-1.5 font-sans text-sm font-medium text-iw-purple transition-colors hover:border-iw-gold/45 hover:bg-iw-gold/10"
-                        >
-                          ${n}
-                        </button>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={() => openSupportForm("sponsor-woman", null)}
-                        className="rounded-full border border-dashed border-iw-purple/25 px-3 py-1.5 font-sans text-sm font-medium text-iw-purple/85 hover:border-iw-gold/40"
-                      >
-                        Other amount
-                      </button>
-                    </div>
-                  ) : null}
-                  {tier.kind === "fund-cohort" ? (
-                    <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                      {COHORT_AMOUNT_TIERS.map(({ label, amount }) => (
+                  <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                    {SUPPORT_AMOUNT_TIERS[tier.kind].map(
+                      ({ label, amount }) => (
                         <button
                           key={amount}
                           type="button"
-                          onClick={() => openSupportForm("fund-cohort", amount)}
+                          onClick={() => openSupportForm(tier.kind, amount)}
                           className="rounded-xl border border-iw-purple/14 bg-iw-mist/50 px-3 py-2 text-left font-sans text-xs font-medium leading-snug text-iw-purple transition-colors hover:border-iw-gold/45 sm:text-sm"
                         >
                           {label}: ${amount}
                         </button>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={() => openSupportForm("fund-cohort", null)}
-                        className="rounded-xl border border-dashed border-iw-purple/25 px-3 py-2 text-left font-sans text-xs font-medium text-iw-purple/85 sm:text-sm"
-                      >
-                        Others: specify in form
-                      </button>
-                    </div>
-                  ) : null}
-                  {tier.kind === "strategic-partner" ? (
-                    <p className="font-sans mt-3 text-sm text-iw-purple/78">
-                      {tier.accessNote}
-                    </p>
-                  ) : (
-                    <p className="font-sans mt-2 text-xs text-iw-purple/55">
-                      {tier.accessNote}
-                    </p>
-                  )}
+                      ),
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => openSupportForm(tier.kind, null)}
+                      className="rounded-xl border border-dashed border-iw-purple/25 px-3 py-2 text-left font-sans text-xs font-medium text-iw-purple/85 sm:text-sm"
+                    >
+                      Other amount
+                    </button>
+                  </div>
+                  <p className="font-sans mt-2 text-xs text-iw-purple/55">
+                    {tier.accessNote}
+                  </p>
                 </div>
               </motion.article>
             ))}
           </motion.div>
 
-          <div className="mx-auto mt-12 max-w-3xl space-y-4">
+          <div className="mx-auto mt-12 max-w-4xl">
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
-              <button
-                type="button"
-                onClick={() => openSupportForm("sponsor-woman", null)}
-                className="font-accent min-h-12 w-full rounded-sm bg-iw-gold px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-iw-purple transition-[filter,transform] hover:brightness-105 active:scale-[0.99] sm:w-auto sm:min-h-14 sm:px-10"
-              >
-                Sponsor a Woman
-              </button>
-              <button
-                type="button"
-                onClick={() => openSupportForm("fund-cohort", null)}
-                className="font-accent min-h-12 w-full rounded-sm bg-iw-gold px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-iw-purple transition-[filter,transform] hover:brightness-105 active:scale-[0.99] sm:w-auto sm:min-h-14 sm:px-10"
-              >
-                Fund a Cohort
-              </button>
-              <button
-                type="button"
-                onClick={() => openSupportForm("strategic-partner", null)}
-                className="font-accent min-h-12 w-full rounded-sm bg-iw-gold px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-iw-purple transition-[filter,transform] hover:brightness-105 active:scale-[0.99] sm:w-auto sm:min-h-14 sm:px-10"
-              >
-                Become a Strategic Partner
-              </button>
-            </div>
-            <div className="flex justify-center">
-              <button
-                type="button"
-                onClick={() => openSupportForm("custom-amount", null)}
-                className="font-accent min-h-11 w-full rounded-sm border-2 border-iw-purple/22 bg-transparent px-8 py-3 text-xs font-bold uppercase tracking-widest text-iw-purple transition-colors hover:border-iw-purple/40 sm:w-auto"
-              >
-                Contribute a custom amount
-              </button>
+              {SUPPORT_TIER_CARDS.map((tier) => (
+                <button
+                  key={tier.kind}
+                  type="button"
+                  onClick={() => openSupportForm(tier.kind, null)}
+                  className="font-accent min-h-12 w-full rounded-sm bg-iw-gold px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-iw-purple transition-[filter,transform] hover:brightness-105 active:scale-[0.99] sm:w-auto sm:min-h-14 sm:px-10"
+                >
+                  {CONTRIBUTION_LABELS[tier.kind]}
+                </button>
+              ))}
             </div>
           </div>
 
           <p className="font-sans mx-auto mt-12 max-w-3xl border-t border-iw-purple/10 pt-8 text-center text-xs leading-relaxed text-iw-purple/60 sm:text-sm">
             Contributions made through Support Access are used to fund
             participation in IWOMAN programmes and services. These contributions
-            are not classified as charitable donations and are not tax-deductible
-            unless explicitly stated.
+            are not classified as charitable donations and are not
+            tax-deductible unless explicitly stated.
           </p>
         </div>
       </section>

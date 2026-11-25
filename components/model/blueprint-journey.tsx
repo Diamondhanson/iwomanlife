@@ -36,6 +36,9 @@ export function BlueprintJourney() {
               <p className="font-sans mx-auto max-w-2xl text-base leading-relaxed text-white/88 sm:text-lg">
                 {MODEL_HERO.lead}
               </p>
+              <p className="font-sans mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/88 sm:text-lg">
+                {MODEL_HERO.note}
+              </p>
               <p className="font-sans mx-auto mt-6 max-w-2xl text-base font-medium leading-relaxed text-white/92 sm:text-lg">
                 {MODEL_HERO.programsLead}
               </p>

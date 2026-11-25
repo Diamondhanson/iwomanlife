@@ -6,93 +6,101 @@ export const WHY_SUPPORT_BULLETS = [
 ] as const;
 
 export type SupportContributionKind =
-  | "sponsor-woman"
-  | "fund-cohort"
-  | "strategic-partner"
-  | "custom-amount";
+  "masterclass" | "mentorship" | "school-tour" | "conference";
 
 export const CONTRIBUTION_LABELS: Record<SupportContributionKind, string> = {
-  "sponsor-woman": "Sponsor a Woman",
-  "fund-cohort": "Fund a Cohort",
-  "strategic-partner": "Strategic Partner",
-  "custom-amount": "Custom Amount",
+  masterclass: "Masterclass",
+  mentorship: "Six-Month Mentorship",
+  "school-tour": "Sponsor Girls: Intentional Girl School Tour",
+  conference: "Intentional Woman Conference",
 };
 
-export const SPONSOR_AMOUNT_TIERS = [50, 100, 300, 500] as const;
-
-export const COHORT_AMOUNT_TIERS = [
-  { label: "Starter (1–10)", amount: 500 },
-  { label: "Mid-level (11–20)", amount: 1000 },
-  { label: "Lead (21–50)", amount: 2500 },
-] as const;
-
-export const STRATEGIC_BUDGET_RANGES = [
-  "Under $5,000",
-  "$5,000 – $15,000",
-  "$15,000 – $50,000",
-  "$50,000+",
-  "Prefer to discuss",
-] as const;
+/** Placeholder prices (USD). Replace with real prices when confirmed. */
+export const SUPPORT_AMOUNT_TIERS: Record<
+  SupportContributionKind,
+  readonly { label: string; amount: number }[]
+> = {
+  masterclass: [
+    { label: "1 woman", amount: 100 },
+    { label: "3 women", amount: 280 },
+    { label: "10 women", amount: 900 },
+  ],
+  mentorship: [
+    { label: "1 woman", amount: 250 },
+    { label: "3 women", amount: 700 },
+    { label: "5 women", amount: 1100 },
+  ],
+  "school-tour": [
+    { label: "5 girls", amount: 50 },
+    { label: "20 girls", amount: 180 },
+    { label: "50 girls", amount: 400 },
+  ],
+  conference: [
+    { label: "1 ticket", amount: 40 },
+    { label: "5 tickets", amount: 180 },
+    { label: "20 tickets", amount: 650 },
+  ],
+};
 
 export const SUPPORT_TIER_CARDS = [
   {
-    kind: "sponsor-woman" as const,
-    title: "Sponsor a Woman",
-    tagline: "Direct impact · Individual sponsorship",
+    kind: "masterclass" as const,
+    title: "Masterclass",
+    tagline: "Cohort-based learning · Sponsor a seat",
     intro:
-      "Support the full or partial participation of one woman in an IWOMAN programme. This could be access to:",
+      "Fund a woman's place in the Intentional Woman Masterclass, a structured journey through Identity, Capability, Income and Leadership. Your support covers:",
     bullets: [
-      "Structured personal development programmes",
-      "Mentorship and accountability systems",
-      "Financial and personal growth training",
-      "Event access",
+      "Live Monday masterclasses and Friday working sessions",
+      "Workbooks and learning materials",
+      "A written personal plan she leaves with",
     ],
-    nominate:
-      "Sponsors may choose to nominate a specific woman to receive programme access, or request IWOMAN to allocate placement to a qualified participant based on programme criteria.",
-    framework:
-      "All placements are managed within IWOMAN's structured selection and programme framework to ensure alignment and impact. All support is implemented within IWOMAN's structured programme framework to ensure quality, accountability, and measurable impact.",
     ideal:
       "Individuals and professionals who want to create direct, tangible impact.",
-    accessLabel: "Access tiers",
-    accessNote: "Tap an amount to open the form with that tier selected, or use the main CTA below.",
+    accessNote: "Tap an amount to open the form with that option selected.",
   },
   {
-    kind: "fund-cohort" as const,
-    title: "Fund a Cohort",
-    tagline: "Scaled impact · Group sponsorship",
+    kind: "mentorship" as const,
+    title: "Six-Month Mentorship",
+    tagline: "Ongoing guidance · Sustained growth",
     intro:
-      "Enable access for a group of women to participate in a structured cohort programme. Sponsors may choose to:",
+      "Sponsor a woman through six months of guided mentorship and accountability, so growth continues long after the classroom or event ends. This includes:",
     bullets: [
-      "Designate a specific group or community of women to be supported",
-      "Entrust IWOMAN to identify and onboard a qualified cohort aligned with programme objectives",
+      "Regular one-on-one or small-group mentor sessions",
+      "Goal setting and accountability check-ins",
+      "Practical support turning plans into results",
     ],
-    nominate: null as string | null,
-    framework:
-      "Cohort composition and programme delivery remain structured to ensure consistency, quality, and measurable outcomes. All support is implemented within IWOMAN's structured programme framework to ensure quality, accountability, and measurable impact.",
     ideal:
-      "Organizations, foundations, and individuals seeking broader impact.",
-    accessLabel: "Access tiers",
-    accessNote: "Select a cohort tier below or use Fund a Cohort to specify another amount.",
+      "Organizations, foundations, and individuals seeking deeper, lasting impact.",
+    accessNote: "Tap an amount to open the form with that option selected.",
   },
   {
-    kind: "strategic-partner" as const,
-    title: "Strategic Partner",
-    tagline: "Institutional impact · Long-term collaboration",
+    kind: "school-tour" as const,
+    title: "Sponsor Girls: Intentional Girl School Tour",
+    tagline: "Early impact · Girls aged 12–20",
     intro:
-      "Partner with IWOMAN to support women's development at scale through structured, long-term initiatives. This includes:",
+      "Help bring the Intentional Girl School Tour to more girls. Each three-hour session covers identity, peer pressure, and vision and focus. Your gift supports:",
     bullets: [
-      "Programme sponsorship",
-      "Corporate training integration",
-      "Co-branded impact initiatives",
-      "CSR-aligned partnerships",
+      "Facilitators and session delivery in schools",
+      "Printed materials and take-home Future Maps",
+      "Reaching girls in schools that cannot cover the cost",
     ],
-    nominate:
-      "Organizations may define partnership objectives and target beneficiary groups, collaborate with IWOMAN to design tailored programmes or initiatives, and engage in co-structured delivery aligned with CSR, workforce, or impact goals.",
-    framework:
-      "All partnerships are developed through direct consultation to ensure alignment with organizational priorities and measurable impact outcomes. All support is implemented within IWOMAN's structured programme framework to ensure quality, accountability, and measurable impact.",
     ideal:
-      "Corporations, financial institutions, NGOs, and public sector organizations.",
-    accessLabel: "Access",
-    accessNote: "Custom structured partnership — we align scope, beneficiaries, and delivery in consultation with you.",
+      "Anyone who wants to invest in the next generation of intentional women.",
+    accessNote: "Tap an amount to open the form with that option selected.",
+  },
+  {
+    kind: "conference" as const,
+    title: "Intentional Woman Conference",
+    tagline: "Flagship event · Sponsor attendance",
+    intro:
+      "Enable women to attend the Intentional Woman Conference, our flagship gathering where women are equipped, challenged and celebrated. Your support helps with:",
+    bullets: [
+      "Conference tickets for women who cannot afford them",
+      "Keynotes, sessions and practical income-focused training",
+      "A lasting community of purpose-driven peers",
+    ],
+    ideal:
+      "Corporations, institutions, and individuals who want to back women at scale.",
+    accessNote: "Tap an amount to open the form with that option selected.",
   },
 ] as const;

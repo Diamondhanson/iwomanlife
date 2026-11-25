@@ -23,12 +23,18 @@ import walk8 from "@/assets/power walk/walk-8.jpeg";
 
 import spkDelphine from "@/assets/speakers/Delfine-Nforngwei.jpeg";
 import spkJude from "@/assets/speakers/Jude-Bonsi.jpeg";
-import spkChristelleE from "@/assets/speakers/Christelle-Essoka.jpeg";
 import spkAyuk from "@/assets/speakers/Ayuk-Rennet.jpeg";
 import spkLeila from "@/assets/speakers/Leila-KIGHA.jpeg";
 import spkCommy from "@/assets/speakers/Commy-Musa.jpeg";
 import spkTebo from "@/assets/speakers/Mme-Tebo-Louise.jpeg";
 import spkZeh from "@/assets/speakers/Zeh-Christelle-Nadesh.jpg";
+import spkAlNita from "@/assets/speakers/Al-nita Mouen.jpg";
+import spkClarisse from "@/assets/speakers/Clarisse Ndinge.jpg";
+import spkKaren from "@/assets/speakers/Keren Naira Ngon.jpg";
+import spkSolange from "@/assets/speakers/Solange rock.jpg";
+import spkSandy from "@/assets/speakers/Nyangha Sandy.jpg";
+import spkIfaana from "@/assets/speakers/Ifaana qualar.jpg";
+import spkEva from "@/assets/speakers/eva mballa.jpg";
 
 export type ConferenceChapterTheme =
   | "foundation"
@@ -88,6 +94,8 @@ export const MENTORS: readonly {
   kind: string;
   src: StaticImageData;
   alt: string;
+  /** CSS object-position for the square crop, e.g. "50% 20%". */
+  position?: string;
 }[] = [
   {
     name: "Delphine Nforgwei",
@@ -102,13 +110,6 @@ export const MENTORS: readonly {
     kind: "Master Mind Instructor",
     src: spkJude,
     alt: "Portrait of Jude Bonsi, Master Mind Instructor",
-  },
-  {
-    name: "Christelle Essoka",
-    title: "FIFA-Licensed Football Agent",
-    kind: "Panelist",
-    src: spkChristelleE,
-    alt: "Portrait of Christelle Essoka, Panelist",
   },
   {
     name: "Ayuk Rennet",
@@ -145,5 +146,60 @@ export const MENTORS: readonly {
     kind: "Speaker",
     src: spkZeh,
     alt: "Portrait of Zeh Christelle Nadesh, Nurse Educator and Consultant",
+  },
+  {
+    name: "Al-Nita Mouen",
+    title:
+      "Managing Director, Studely Finance Cameroon · Banking Executive · Financial Inclusion Advocate & Author",
+    kind: "Speaker",
+    src: spkAlNita,
+    alt: "Portrait of Al-Nita Mouen, Speaker",
+  },
+  {
+    name: "Clarisse Ndinge",
+    title:
+      "Media Entrepreneur · PR Strategist · Digital Content Creator · Filmmaker",
+    kind: "Panelist",
+    src: spkClarisse,
+    alt: "Portrait of Clarisse Ndinge, Panelist",
+  },
+  {
+    name: "Karen Naira Ngon",
+    title:
+      "Women Banking Officer, Access Bank Cameroon · Certified Mental Health Advocate · Founder, Healing Your Inner Child",
+    kind: "Panelist",
+    src: spkKaren,
+    alt: "Portrait of Karen Naira Ngon, Panelist",
+  },
+  {
+    name: "Solange Rock",
+    title:
+      "Treasury Controller, Ministry of Finance · Lead Pastor, Christ Bride Assembly",
+    kind: "Panelist",
+    src: spkSolange,
+    alt: "Portrait of Solange Rock, Panelist",
+  },
+  {
+    name: "Nyangha Sandy",
+    title:
+      "Digital Brand Strategist · Marketing Expert · Skills Development Professional",
+    kind: "Panelist",
+    src: spkSandy,
+    alt: "Portrait of Nyangha Sandy, Panelist",
+  },
+  {
+    name: "Ifaana Kwala",
+    title: "Communications & Public Relations Professional · Public Speaker",
+    kind: "Panelist",
+    src: spkIfaana,
+    alt: "Portrait of Ifaana Kwala, Panelist",
+  },
+  {
+    name: "Eva Mballa",
+    title:
+      "Journalist · Media Entrepreneur · Audiovisual Producer · Founder & CEO, Season Media",
+    kind: "Panelist",
+    src: spkEva,
+    alt: "Portrait of Eva Mballa, Panelist",
   },
 ];
