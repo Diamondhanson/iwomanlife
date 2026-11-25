@@ -181,8 +181,8 @@ export function ModelNarrativeSections() {
             <div className="flex flex-col justify-center">
               <div className="relative aspect-video overflow-hidden rounded-2xl ring-2 ring-iw-gold/35 ring-inset">
                 <Image
-                  src="/images/hero/dsc-7765.jpg"
-                  alt="Women navigating economic and social systems"
+                  src="/images/hero/2026-panel.jpg"
+                  alt="Women panelists in conversation at the Intentional Woman Conference 2026"
                   fill
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 50vw"
