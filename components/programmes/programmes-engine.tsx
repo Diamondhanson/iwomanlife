@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   type ProgrammeTrackId,
   PROGRAMME_TRACKS,
+  isTrackId,
 } from "@/lib/programmes/registration-config";
 import { ProgrammeRegistrationFlow } from "./programme-registration-flow";
 
@@ -36,13 +37,7 @@ export function ProgrammesEngine() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.location.hash !== "#programme-registration") return;
-    const prefill: ProgrammeTrackId | undefined =
-      trackQuery === "personal" ||
-      trackQuery === "corporate" ||
-      trackQuery === "cohort"
-        ? trackQuery
-        : undefined;
-    openRegistration(prefill);
+    openRegistration(isTrackId(trackQuery) ? trackQuery : undefined);
   }, [openRegistration, trackQuery]);
 
   return (
@@ -56,9 +51,9 @@ export function ProgrammesEngine() {
             Choose your path
           </h1>
           <p className="font-sans mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-iw-purple/78 sm:text-xl">
-            Corporate partnerships, personal 1:1 development, and cohort
-            group programmes—each structured for clear outcomes and practical
-            implementation.
+            The Masterclass, Six-Month Mentorship, Intentional Girl School Tour
+            and Intentional Woman Conference—each structured for clear outcomes
+            and practical implementation.
           </p>
         </header>
 
@@ -98,16 +93,23 @@ export function ProgrammesEngine() {
                 </button>
               </div>
 
-              <div className="mt-5 space-y-4 sm:mt-6">
-                {section.overview.map((para, pi) => (
-                  <p
-                    key={`${section.id}-overview-${pi}`}
-                    className="font-sans text-base leading-relaxed text-iw-purple/82 sm:text-lg"
-                  >
-                    {para}
-                  </p>
+              <p className="font-accent mt-2 text-xs font-bold uppercase tracking-[0.18em] text-iw-gold">
+                {section.tagline}
+              </p>
+              <p className="font-sans mt-5 text-base leading-relaxed text-iw-purple/82 sm:mt-6 sm:text-lg">
+                {section.intro}
+              </p>
+              <ul className="font-sans mt-5 space-y-2 text-base text-iw-purple/80 sm:text-lg">
+                {section.bullets.map((b) => (
+                  <li key={b} className="flex gap-3">
+                    <span
+                      className="mt-2.5 size-1.5 shrink-0 rounded-full bg-iw-gold"
+                      aria-hidden
+                    />
+                    <span>{b}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
 
               <div className="mt-8 sm:mt-10">
                 <Link
@@ -132,9 +134,9 @@ export function ProgrammesEngine() {
           <p className="font-sans mt-4 max-w-md text-center text-sm text-iw-purple/60">
             Opens the registration form below. Use{" "}
             <strong className="font-medium text-iw-purple/80">Register</strong>{" "}
-            on a section to start with that track, or{" "}
+            on a programme to start with it selected, or{" "}
             <strong className="font-medium text-iw-purple/80">Read more</strong>{" "}
-            to open the full outline on its own page.
+            to open its page.
           </p>
         </div>
 

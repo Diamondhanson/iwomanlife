@@ -1,22 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ProgrammeDetailNodes } from "@/components/programmes/programme-detail-nodes";
 import {
   PROGRAMME_TRACKS,
-  type ProgrammeTrackId,
   getTrackById,
+  isTrackId,
 } from "@/lib/programmes/registration-config";
-
-const VALID_IDS: readonly ProgrammeTrackId[] = [
-  "corporate",
-  "personal",
-  "cohort",
-];
-
-function isTrackId(s: string): s is ProgrammeTrackId {
-  return (VALID_IDS as readonly string[]).includes(s);
-}
 
 export function generateStaticParams() {
   return PROGRAMME_TRACKS.map((t) => ({ track: t.id }));
@@ -34,7 +23,7 @@ export async function generateMetadata({
   const track = getTrackById(slug);
   return {
     title: `${track.title} | Programmes | Intentional Woman`,
-    description: track.listingSummary,
+    description: track.intro,
   };
 }
 
@@ -62,18 +51,50 @@ export default async function ProgrammeDetailPage({
 
         <header className="mb-10 border-b border-iw-purple/10 pb-10">
           <p className="font-accent mb-3 text-xs font-bold uppercase tracking-[0.35em] text-iw-gold">
-            Full programme outline
+            Programme
           </p>
           <h1 className="font-display text-balance text-3xl font-semibold tracking-tight text-iw-purple sm:text-4xl md:text-[2.35rem] md:leading-tight">
             {track.title}
           </h1>
           <p className="font-sans mt-5 text-lg leading-relaxed text-iw-purple/78">
-            {track.listingSummary}
+            {track.intro}
           </p>
         </header>
 
-        <div className="programme-detail-body">
-          <ProgrammeDetailNodes nodes={track.readMore} />
+        <div className="font-sans text-base leading-relaxed text-iw-purple/85 sm:text-lg">
+          {track.readMore.map((sec) => (
+            <section
+              key={sec.heading}
+              className="mt-12 border-t border-iw-purple/10 pt-10 first:mt-0 first:border-t-0 first:pt-0"
+            >
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-iw-purple sm:text-3xl">
+                {sec.heading}
+              </h2>
+              {sec.paragraphs.map((para) => (
+                <p key={para} className="mt-5">
+                  {para}
+                </p>
+              ))}
+            </section>
+          ))}
+          <h2 className="font-display mt-12 border-t border-iw-purple/10 pt-10 text-2xl font-semibold tracking-tight text-iw-purple sm:text-3xl">
+            What&apos;s included
+          </h2>
+          <ul className="mt-5 space-y-2.5">
+            {track.bullets.map((b) => (
+              <li key={b} className="flex gap-3">
+                <span
+                  className="mt-2.5 size-1.5 shrink-0 rounded-full bg-iw-gold"
+                  aria-hidden
+                />
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+          <h2 className="font-display mt-12 border-t border-iw-purple/10 pt-10 text-2xl font-semibold tracking-tight text-iw-purple sm:text-3xl">
+            Who it&apos;s for
+          </h2>
+          <p className="mt-5">{track.ideal}</p>
         </div>
 
         <footer className="mt-16 border-t border-iw-purple/10 pt-12">
@@ -82,15 +103,14 @@ export default async function ProgrammeDetailPage({
               Ready to register?
             </p>
             <p className="font-sans mt-3 text-base leading-relaxed text-iw-purple/75">
-              Continue to the programmes page with this track selected, complete
-              the registration form, and we will follow up with enrolment
-              options.
+              Continue to the programmes page with this programme selected, complete
+              the registration form, and we will follow up with next steps.
             </p>
             <Link
               href={`/programmes?track=${track.id}#programme-registration`}
               className="font-accent mt-8 inline-flex min-h-[3.25rem] w-full items-center justify-center rounded-sm bg-iw-gold px-8 py-3.5 text-center text-xs font-bold uppercase tracking-widest text-iw-purple transition-[filter] hover:brightness-105 sm:w-auto"
             >
-              Register for this track
+              Register for this programme
             </Link>
           </div>
         </footer>

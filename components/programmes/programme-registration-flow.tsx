@@ -32,7 +32,7 @@ const SLIDE = {
   }),
 };
 
-type Step = 1 | 2 | 3;
+type Step = 1 | 2;
 
 export function ProgrammeRegistrationFlow({
   prefillTrack,
@@ -45,7 +45,6 @@ export function ProgrammeRegistrationFlow({
   const [step, setStep] = useState<Step>(1);
   const [direction, setDirection] = useState(1);
   const [track, setTrack] = useState<ProgrammeTrackId | null>(null);
-  const [selectedOfferingIds, setSelectedOfferingIds] = useState<string[]>([]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -62,23 +61,14 @@ export function ProgrammeRegistrationFlow({
   useEffect(() => {
     if (prefillTrack) {
       setTrack(prefillTrack);
-      setSelectedOfferingIds([]);
       setStep(2);
       setStatus("idle");
     }
   }, [prefillTrack]);
 
-  const toggleOffering = (id: string) => {
-    setSelectedOfferingIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
-  };
-
-  const offeringsForTrack = track ? getTrackById(track).offerings : [];
-
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!track || selectedOfferingIds.length === 0) return;
+    if (!track) return;
     setStatus("submitting");
     window.setTimeout(() => {
       setStatus("success");
@@ -86,7 +76,6 @@ export function ProgrammeRegistrationFlow({
   };
 
   const resetWizard = () => {
-    setSelectedOfferingIds([]);
     setName("");
     setEmail("");
     setPhone("");
@@ -141,8 +130,7 @@ export function ProgrammeRegistrationFlow({
             Register for a program
           </h2>
           <p className="font-sans mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/70">
-            Choose your track, select what you want to explore, then leave your
-            details—we will follow up with next steps.
+            Choose your programme, then leave your details—we will follow up with next steps.
           </p>
         </header>
 
@@ -177,7 +165,7 @@ export function ProgrammeRegistrationFlow({
         ) : (
           <div className="flex flex-col">
             <p className="font-blueprint mb-6 text-center text-sm tabular-nums tracking-[0.2em] text-iw-gold/85">
-              {String(step).padStart(2, "0")} / 03
+              {String(step).padStart(2, "0")} / 02
             </p>
 
             <div className="relative w-full">
@@ -202,11 +190,10 @@ export function ProgrammeRegistrationFlow({
                       id="reg-q1"
                       className="font-display mb-2 text-xl font-semibold text-white sm:text-2xl"
                     >
-                      Which programme area fits you best?
+                      Which programme would you like to join?
                     </h3>
                     <p className="font-sans mb-8 text-sm text-white/65">
-                      Select one. You can choose specific offerings in the next
-                      step.
+                      Select one, then leave your details.
                     </p>
                     <ul className="flex flex-col gap-3">
                       {PROGRAMME_TRACKS.map((t) => (
@@ -215,8 +202,7 @@ export function ProgrammeRegistrationFlow({
                             type="button"
                             onClick={() => {
                               setTrack(t.id);
-                              setSelectedOfferingIds([]);
-                              go(2, 1);
+                                                      go(2, 1);
                             }}
                             className="w-full rounded-xl border border-white/20 bg-white/5 px-5 py-4 text-left transition-[border-color,background-color] hover:border-iw-gold hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-iw-gold"
                           >
@@ -224,7 +210,7 @@ export function ProgrammeRegistrationFlow({
                               {t.title}
                             </span>
                             <span className="font-sans mt-1 block text-sm text-white/80">
-                              {t.listingSummary}
+                              {t.tagline}
                             </span>
                           </button>
                         </li>
@@ -234,75 +220,8 @@ export function ProgrammeRegistrationFlow({
                 ) : null}
 
                 {step === 2 && track ? (
-                  <motion.div
-                    key="s2"
-                    role="group"
-                    aria-labelledby="reg-q2"
-                    custom={direction}
-                    variants={SLIDE}
-                    initial={instant ? false : "enter"}
-                    animate="center"
-                    exit={instant ? undefined : "exit"}
-                    transition={{
-                      duration: instant ? 0 : 0.38,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="relative w-full"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => go(1, -1)}
-                      className="font-blueprint mb-6 text-left text-xs uppercase tracking-widest text-iw-gold/80 hover:text-iw-gold"
-                    >
-                      ← Back
-                    </button>
-                    <h3
-                      id="reg-q2"
-                      className="font-display mb-2 text-xl font-semibold text-white sm:text-2xl"
-                    >
-                      What would you like to register for?
-                    </h3>
-                    <p className="font-sans mb-8 text-sm text-white/65">
-                      Select all that apply for{" "}
-                      <strong className="font-medium text-iw-gold">
-                        {getTrackById(track).title}
-                      </strong>
-                      .
-                    </p>
-                    <ul className="flex flex-col gap-3">
-                      {offeringsForTrack.map((o) => {
-                        const checked = selectedOfferingIds.includes(o.id);
-                        return (
-                          <li key={o.id}>
-                            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/20 bg-white/5 px-5 py-4 transition-[border-color,background-color] hover:border-iw-gold/60 hover:bg-white/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-iw-gold">
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() => toggleOffering(o.id)}
-                                className="mt-1 size-4 shrink-0 rounded border-white/40 bg-white/10 text-iw-gold focus:ring-iw-gold"
-                              />
-                              <span className="font-sans text-base text-white/95">
-                                {o.label}
-                              </span>
-                            </label>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <button
-                      type="button"
-                      disabled={selectedOfferingIds.length === 0}
-                      onClick={() => go(3, 1)}
-                      className="font-accent mt-10 w-full rounded-sm bg-iw-gold py-4 text-sm font-bold uppercase tracking-widest text-iw-purple transition-[filter,opacity] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45"
-                    >
-                      Continue
-                    </button>
-                  </motion.div>
-                ) : null}
-
-                {step === 3 && track ? (
                   <motion.form
-                    key="s3"
+                    key="s2"
                     onSubmit={handleSubmit}
                     custom={direction}
                     variants={SLIDE}
@@ -318,7 +237,7 @@ export function ProgrammeRegistrationFlow({
                   >
                     <button
                       type="button"
-                      onClick={() => go(2, -1)}
+                      onClick={() => go(1, -1)}
                       className="font-blueprint mb-6 text-left text-xs uppercase tracking-widest text-iw-gold/80 hover:text-iw-gold"
                     >
                       ← Back
@@ -327,8 +246,11 @@ export function ProgrammeRegistrationFlow({
                       Your contact details
                     </h3>
                     <p className="font-sans mb-8 text-sm text-white/65">
-                      We will use this to confirm your interests and share
-                      enrolment options.
+                      Registering for{" "}
+                      <strong className="font-medium text-iw-gold">
+                        {getTrackById(track).title}
+                      </strong>
+                      . We will use this to confirm and share next steps.
                     </p>
 
                     <div className="flex flex-col gap-4">
@@ -392,9 +314,7 @@ export function ProgrammeRegistrationFlow({
 
                     <button
                       type="submit"
-                      disabled={
-                        status === "submitting" || selectedOfferingIds.length === 0
-                      }
+                      disabled={status === "submitting"}
                       className="font-accent mt-8 w-full rounded-sm bg-iw-gold py-4 text-sm font-bold uppercase tracking-widest text-iw-purple transition-[filter,opacity] hover:brightness-105 disabled:opacity-60"
                     >
                       {status === "submitting"
