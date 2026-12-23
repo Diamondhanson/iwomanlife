@@ -167,29 +167,40 @@ export function BridgeSupportPage() {
                   <p className="font-blueprint text-[10px] font-medium uppercase tracking-[0.2em] text-iw-purple/50">
                     Sponsorship options
                   </p>
-                  <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                    {SUPPORT_AMOUNT_TIERS[tier.kind].map(
-                      ({ label, amount }) => (
-                        <button
-                          key={amount}
-                          type="button"
-                          onClick={() => openSupportForm(tier.kind, amount)}
-                          className="rounded-xl border border-iw-purple/14 bg-iw-mist/50 px-3 py-2 text-left font-sans text-xs font-medium leading-snug text-iw-purple transition-colors hover:border-iw-gold/45 sm:text-sm"
-                        >
-                          {label}: ${amount}
-                        </button>
-                      ),
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => openSupportForm(tier.kind, null)}
-                      className="rounded-xl border border-dashed border-iw-purple/25 px-3 py-2 text-left font-sans text-xs font-medium text-iw-purple/85 sm:text-sm"
+                  {tier.kind === "school-tour" ? (
+                    <Link
+                      href="/school-tour#give"
+                      className="font-accent mt-3 inline-flex min-h-11 items-center justify-center rounded-sm bg-iw-gold px-6 py-3 text-xs font-bold uppercase tracking-widest text-iw-purple no-underline transition-[filter] hover:brightness-105"
                     >
-                      Other amount
-                    </button>
-                  </div>
+                      Give to the School Tour
+                    </Link>
+                  ) : (
+                  <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                      {SUPPORT_AMOUNT_TIERS[tier.kind].map(
+                        ({ label, amount }) => (
+                          <button
+                            key={amount}
+                            type="button"
+                            onClick={() => openSupportForm(tier.kind, amount)}
+                            className="rounded-xl border border-iw-purple/14 bg-iw-mist/50 px-3 py-2 text-left font-sans text-xs font-medium leading-snug text-iw-purple transition-colors hover:border-iw-gold/45 sm:text-sm"
+                          >
+                            {label}: ${amount}
+                          </button>
+                        ),
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => openSupportForm(tier.kind, null)}
+                        className="rounded-xl border border-dashed border-iw-purple/25 px-3 py-2 text-left font-sans text-xs font-medium text-iw-purple/85 sm:text-sm"
+                      >
+                        Other amount
+                      </button>
+                    </div>
+                  )}
                   <p className="font-sans mt-2 text-xs text-iw-purple/55">
-                    {tier.accessNote}
+                    {tier.kind === "school-tour"
+                      ? "Opens the School Tour page with secure Mobile Money checkout."
+                      : tier.accessNote}
                   </p>
                 </div>
               </motion.article>
@@ -198,16 +209,26 @@ export function BridgeSupportPage() {
 
           <div className="mx-auto mt-12 max-w-4xl">
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
-              {SUPPORT_TIER_CARDS.map((tier) => (
-                <button
-                  key={tier.kind}
-                  type="button"
-                  onClick={() => openSupportForm(tier.kind, null)}
-                  className="font-accent min-h-12 w-full rounded-sm bg-iw-gold px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-iw-purple transition-[filter,transform] hover:brightness-105 active:scale-[0.99] sm:w-auto sm:min-h-14 sm:px-10"
-                >
-                  {CONTRIBUTION_LABELS[tier.kind]}
-                </button>
-              ))}
+              {SUPPORT_TIER_CARDS.map((tier) =>
+                tier.kind === "school-tour" ? (
+                  <Link
+                    key={tier.kind}
+                    href="/school-tour#give"
+                    className="font-accent inline-flex min-h-12 w-full items-center justify-center rounded-sm bg-iw-gold px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-iw-purple no-underline transition-[filter,transform] hover:brightness-105 active:scale-[0.99] sm:w-auto sm:min-h-14 sm:px-10"
+                  >
+                    {CONTRIBUTION_LABELS[tier.kind]}
+                  </Link>
+                ) : (
+                  <button
+                    key={tier.kind}
+                    type="button"
+                    onClick={() => openSupportForm(tier.kind, null)}
+                    className="font-accent min-h-12 w-full rounded-sm bg-iw-gold px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-iw-purple transition-[filter,transform] hover:brightness-105 active:scale-[0.99] sm:w-auto sm:min-h-14 sm:px-10"
+                  >
+                    {CONTRIBUTION_LABELS[tier.kind]}
+                  </button>
+                ),
+              )}
             </div>
           </div>
 

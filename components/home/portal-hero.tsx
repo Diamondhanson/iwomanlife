@@ -160,6 +160,21 @@ export function PortalHero() {
           initial="hidden"
           animate="show"
         >
+          <motion.div variants={itemShow}>
+            <Link
+              href="/school-tour"
+              className="font-accent inline-flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-iw-gold/70 bg-black/40 px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-iw-white no-underline backdrop-blur-[8px] transition-colors hover:bg-black/55 sm:text-xs"
+            >
+              <span className="rounded-full bg-iw-gold px-2.5 py-0.5 text-iw-purple">
+                Coming up
+              </span>
+              <span>Intentional Girl School Tour · 1–16 Feb 2027</span>
+              <span className="hidden text-iw-gold sm:inline" aria-hidden>
+                →
+              </span>
+            </Link>
+          </motion.div>
+
           {/* 1. Primary headline — two block lines so each centers cleanly (avoids tracking/balance skew) */}
           <motion.h1
             variants={itemShow}

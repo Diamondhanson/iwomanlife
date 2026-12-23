@@ -16,6 +16,7 @@ const LINKS: readonly NavLink[] = [
   { href: "/", label: "Home" },
   { href: "/model", label: "The Model" },
   { href: "/programmes", label: "Programmes" },
+  { href: "/school-tour", label: "School Tour" },
   { href: "/community-impact", label: "Community Impact" },
   { href: "/resources", label: "Resources" },
   { href: "/support-access", label: "Support Access" },
