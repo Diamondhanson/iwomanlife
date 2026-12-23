@@ -1,3 +1,4 @@
+import { logGift } from "@/lib/school-tour/gift-log";
 import { MAX_GIFT, MIN_GIFT, withFee } from "@/lib/school-tour/tour-data";
 
 /**
@@ -16,8 +17,10 @@ function json(body: Record<string, unknown>, status = 200) {
 }
 
 export async function POST(request: Request) {
-  const apiUser = process.env.FAPSHI_API_USER;
-  const apiKey = process.env.FAPSHI_API_KEY;
+  // Trim: values pasted into dashboards often carry a stray space, newline or quotes.
+  const clean = (v?: string) => v?.trim().replace(/^["']|["']$/g, "").trim();
+  const apiUser = clean(process.env.FAPSHI_API_USER);
+  const apiKey = clean(process.env.FAPSHI_API_KEY);
   if (!apiUser || !apiKey) {
     return json(
       { error: "Online giving is not switched on yet. Please contact us to give." },
@@ -50,7 +53,9 @@ export async function POST(request: Request) {
 
   const origin = new URL(request.url).origin;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? origin;
-  const env = process.env.FAPSHI_ENV === "live" ? "live" : "sandbox";
+  const env = clean(process.env.FAPSHI_ENV) === "live" ? "live" : "sandbox";
+
+  const externalId = `tour-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
   try {
     const res = await fetch(`${BASE[env]}/initiate-pay`, {
@@ -65,7 +70,7 @@ export async function POST(request: Request) {
         email,
         redirectUrl: `${siteUrl.replace(/\/$/, "")}/school-tour/thank-you`,
         message: `Intentional Girl School Tour: ${label} FCFA ${amount} + fee FCFA ${fee} (${name})`,
-        externalId: `tour-${Date.now()}`,
+        externalId,
       }),
       cache: "no-store",
     });
@@ -80,6 +85,16 @@ export async function POST(request: Request) {
         502,
       );
     }
+    await logGift({
+      externalId,
+      status: "Started",
+      name,
+      email,
+      gift: label,
+      amount,
+      fee,
+      total,
+    });
     return json({ link: data.link, total, fee });
   } catch (err) {
     console.error("Fapshi request error", err);
