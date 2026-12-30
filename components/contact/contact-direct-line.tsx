@@ -48,15 +48,43 @@ export function ContactDirectLine() {
   const [success, setSuccess] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const handleFormSubmit = useCallback((e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (loading || success) return;
-    setLoading(true);
-    window.setTimeout(() => {
-      setLoading(false);
-      setSuccess(true);
-    }, 1400);
-  }, [loading, success]);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleFormSubmit = useCallback(
+    async (e: FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      if (loading || success) return;
+      const fd = new FormData(e.currentTarget);
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch("/api/forms", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            kind: "contact",
+            name: fd.get("name"),
+            email: fd.get("email"),
+            subject: fd.get("subject"),
+            message: fd.get("message"),
+            website: fd.get("website"),
+            data: { organization: fd.get("organization") },
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        if (!res.ok) {
+          setError(data.error ?? "Something went wrong. Please try again.");
+          return;
+        }
+        setSuccess(true);
+      } catch {
+        setError("Could not reach the server. Please check your connection and try again.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [loading, success],
+  );
 
   const copyEmail = useCallback(async () => {
     try {
@@ -230,6 +258,19 @@ export function ContactDirectLine() {
                     />
                   </div>
 
+                  <input
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                  />
+                  {error ? (
+                    <p role="alert" className="font-sans text-sm font-medium text-red-700">
+                      {error}
+                    </p>
+                  ) : null}
                   <div className="pt-1">
                     <button
                       type="submit"

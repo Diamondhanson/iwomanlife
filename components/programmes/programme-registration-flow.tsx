@@ -66,13 +66,38 @@ export function ProgrammeRegistrationFlow({
     }
   }, [prefillTrack]);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!track) return;
+    if (!track || status === "submitting") return;
     setStatus("submitting");
-    window.setTimeout(() => {
+    setError(null);
+    try {
+      const res = await fetch("/api/forms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "programme",
+          name,
+          email,
+          phone,
+          message,
+          website: new FormData(e.currentTarget).get("website"),
+          data: { programme: getTrackById(track).title },
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setError(data.error ?? "Something went wrong. Please try again.");
+        setStatus("idle");
+        return;
+      }
       setStatus("success");
-    }, 650);
+    } catch {
+      setError("Could not reach the server. Please try again.");
+      setStatus("idle");
+    }
   };
 
   const resetWizard = () => {
@@ -312,6 +337,19 @@ export function ProgrammeRegistrationFlow({
                       </label>
                     </div>
 
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                    />
+                    {error ? (
+                      <p role="alert" className="font-sans mt-6 text-sm font-medium text-red-300">
+                        {error}
+                      </p>
+                    ) : null}
                     <button
                       type="submit"
                       disabled={status === "submitting"}

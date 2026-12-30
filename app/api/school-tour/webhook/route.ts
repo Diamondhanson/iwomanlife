@@ -1,3 +1,7 @@
+import { getGift, upsertGift } from "@/lib/forms/db";
+import { sendEmail } from "@/lib/forms/email";
+import { OWNER_EMAIL } from "@/lib/forms/env";
+import { giftOwnerEmail, giftThanksEmail } from "@/lib/forms/templates";
 import { logGift } from "@/lib/school-tour/gift-log";
 
 /**
@@ -46,16 +50,47 @@ export async function POST(request: Request) {
       externalId?: string;
       medium?: string;
       amount?: number;
+      email?: string;
     };
     const status = STATUS_MAP[String(tx.status ?? "").toUpperCase()];
     if (status && tx.externalId?.startsWith("tour-")) {
-      await logGift({
-        externalId: tx.externalId,
-        status,
-        transId,
-        medium: tx.medium,
-        total: tx.amount,
-      });
+      const before = await getGift(tx.externalId);
+      const alreadyPaid = before?.status === "Paid";
+      await Promise.all([
+        logGift({
+          externalId: tx.externalId,
+          status,
+          transId,
+          medium: tx.medium,
+          total: tx.amount,
+        }),
+        upsertGift({
+          external_id: tx.externalId,
+          status,
+          trans_id: transId,
+          medium: tx.medium,
+          total: tx.amount,
+          paid_at: status === "Paid" ? new Date().toISOString() : undefined,
+        }),
+      ]);
+      // Emails go out once per gift, even if Fapshi repeats the webhook.
+      if (status === "Paid" && !alreadyPaid) {
+        const g = {
+          name: before?.name,
+          email: before?.email ?? tx.email,
+          gift: before?.gift,
+          amount: before?.amount,
+          total: tx.amount ?? before?.total,
+          transId,
+          medium: tx.medium,
+        };
+        await Promise.all([
+          g.email
+            ? sendEmail({ to: g.email, ...giftThanksEmail(g), replyTo: OWNER_EMAIL })
+            : Promise.resolve(false),
+          sendEmail({ to: OWNER_EMAIL, ...giftOwnerEmail(g), replyTo: g.email }),
+        ]);
+      }
     }
   } catch (err) {
     console.error("Fapshi webhook error", err);

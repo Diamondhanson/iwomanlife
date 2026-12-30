@@ -1,3 +1,4 @@
+import { upsertGift } from "@/lib/forms/db";
 import { logGift } from "@/lib/school-tour/gift-log";
 import { MAX_GIFT, MIN_GIFT, withFee } from "@/lib/school-tour/tour-data";
 
@@ -85,16 +86,28 @@ export async function POST(request: Request) {
         502,
       );
     }
-    await logGift({
-      externalId,
-      status: "Started",
-      name,
-      email,
-      gift: label,
-      amount,
-      fee,
-      total,
-    });
+    await Promise.all([
+      logGift({
+        externalId,
+        status: "Started",
+        name,
+        email,
+        gift: label,
+        amount,
+        fee,
+        total,
+      }),
+      upsertGift({
+        external_id: externalId,
+        status: "Started",
+        name,
+        email,
+        gift: label,
+        amount,
+        fee,
+        total,
+      }),
+    ]);
     return json({ link: data.link, total, fee });
   } catch (err) {
     console.error("Fapshi request error", err);

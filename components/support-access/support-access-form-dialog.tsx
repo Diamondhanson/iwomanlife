@@ -171,7 +171,7 @@ export function SupportAccessFormDialog({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     if (!name.trim() || !email.trim() || !country.trim()) {
@@ -192,14 +192,32 @@ export function SupportAccessFormDialog({
       setError("Select an option or choose a custom amount.");
       return;
     }
-    console.log("[SupportAccess] Form submitted:", {
-      contributionKind,
-      name: name.trim(),
-      email: email.trim(),
-      country: country.trim(),
-      message: message.trim() || undefined,
-      amountUsd: amountNum,
-    });
+    try {
+      const res = await fetch("/api/forms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "support",
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim() || undefined,
+          website: new FormData(e.currentTarget).get("website"),
+          data: {
+            supportType: CONTRIBUTION_LABELS[contributionKind],
+            country: country.trim(),
+            amountUsd: amountNum,
+          },
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setError(data.error ?? "Something went wrong. Please try again.");
+        return;
+      }
+    } catch {
+      setError("Could not reach the server. Please try again.");
+      return;
+    }
     setSuccess(true);
     setSelectedPaymentMethod(null);
   };
@@ -268,6 +286,14 @@ export function SupportAccessFormDialog({
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-4">
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="absolute -left-[9999px] h-0 w-0 opacity-0"
+              />
               <label className="block">
                 <span className={labelClass}>
                   Full name / organization name
