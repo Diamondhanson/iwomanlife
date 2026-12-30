@@ -24,6 +24,7 @@ function shell(opts: {
   title: string;
   body: string;
   cta?: { label: string; href: string };
+  footerNote?: string;
 }) {
   const cta = opts.cta
     ? `<tr><td style="padding:8px 40px 36px;" align="left">
@@ -37,8 +38,10 @@ function shell(opts: {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PARCH};padding:28px 12px;">
 <tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #e9dff1;">
-  <tr><td style="background:${PURPLE};padding:30px 40px 26px;" align="left">
-    <img src="${SITE_URL}/images/iwoman-logo.jpeg" alt="Intentional Woman" height="52" style="display:block;height:52px;width:auto;border:0;border-radius:6px;margin-bottom:18px;">
+  <tr><td style="background:#ffffff;padding:28px 40px 22px;" align="left">
+    <img src="${SITE_URL}/images/iwoman-logo.png" alt="Intentional Woman" height="44" style="display:block;height:44px;width:auto;border:0;">
+  </td></tr>
+  <tr><td style="background:${PURPLE};padding:12px 40px;" align="left">
     <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:${GOLD};">${esc(opts.eyebrow)}</div>
   </td></tr>
   <tr><td style="background:${GOLD};height:4px;line-height:4px;font-size:0;">&nbsp;</td></tr>
@@ -53,7 +56,7 @@ function shell(opts: {
     <a href="${SITE_URL}" style="color:${PURPLE};">iwomanlife.com</a> &nbsp;·&nbsp; +237 697 506 008 &nbsp;·&nbsp; +237 679 263 388
   </td></tr>
 </table>
-<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#8a7a99;padding:16px;">You are receiving this because you contacted Intentional Woman. Just reply to this email if you need anything.</div>
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#8a7a99;padding:16px;">${esc(opts.footerNote ?? "You are receiving this because you contacted Intentional Woman. Just reply to this email if you need anything.")}</div>
 </td></tr></table></body></html>`;
 }
 
@@ -237,5 +240,180 @@ export function giftOwnerEmail(g: GiftEmailInput): Rendered {
       body: detailsTable(rows) + p("It is also recorded in your Google Sheet and database."),
     }),
     text: `New gift\n\n${textRows(rows)}`,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Community membership
+
+const FACEBOOK = "https://www.facebook.com/share/18MJ5bnXQq/?mibextid=wwXIfr";
+const INSTAGRAM = "https://www.instagram.com/iwoman.life";
+
+type WelcomeCopy = {
+  title: (n: string) => string;
+  hello: (n: string) => string;
+  paras: string[];
+  looking: string;
+  bullets: string[];
+  reply: string;
+  stay: string;
+  website: string;
+  closing: string;
+  motto: string;
+  signoff: string;
+  ps: string;
+  footer: string;
+};
+
+const WELCOME: Record<"en" | "fr", WelcomeCopy> = {
+  en: {
+    title: (n) => `Welcome, ${n}. You belong here.`,
+    hello: (n) => `Dear ${n},`,
+    paras: [
+      "Welcome to the Intentional Woman Community! I’m delighted to have you here.",
+      "By joining us, you have taken a meaningful step towards living more intentionally. You don’t need to have it all figured out; you simply need to be willing to grow.",
+      "Our mission is to empower women to thrive by equipping them in four critical areas of development: <strong>Identity, Capability, Income and Leadership</strong>.",
+    ],
+    looking: "Here’s what you can look forward to:",
+    bullets: [
+      "Practical insights, inspiration and growth resources.",
+      "Exclusive updates on our programmes, mentorship and events.",
+      "Meaningful connections and opportunities within our community.",
+    ],
+    reply:
+      "I would love to know more about you. Simply <strong>reply to this email</strong> and tell me where you are joining us from and one area of your life you are intentional about developing.",
+    stay: "Stay connected with us:",
+    website: "Website",
+    closing: "Welcome to a community where your growth matters.",
+    motto: "Live intentionally. Love intentionally. Lead gracefully.",
+    signoff: "With warmth,",
+    ps: "P.S. Growth is even more rewarding in good company. Invite another woman to join us!",
+    footer:
+      "You are receiving this because you joined the Intentional Woman community. You can unsubscribe at any time by replying “unsubscribe”.",
+  },
+  fr: {
+    title: (n) => `Bienvenue, ${n}. Vous êtes chez vous.`,
+    hello: (n) => `Chère ${n},`,
+    paras: [
+      "Bienvenue dans la communauté Intentional Woman ! Je suis ravie de vous compter parmi nous.",
+      "En nous rejoignant, vous avez fait un pas important vers une vie plus intentionnelle. Vous n’avez pas besoin d’avoir toutes les réponses ; il vous suffit d’être prête à grandir.",
+      "Notre mission est d’aider les femmes à s’épanouir en les équipant dans quatre domaines essentiels : <strong>l’Identité, la Compétence, les Revenus et le Leadership</strong>.",
+    ],
+    looking: "Voici ce qui vous attend :",
+    bullets: [
+      "Des idées pratiques, de l’inspiration et des ressources de croissance.",
+      "Des nouvelles exclusives sur nos programmes, le mentorat et nos événements.",
+      "Des rencontres et des opportunités enrichissantes au sein de notre communauté.",
+    ],
+    reply:
+      "J’aimerais mieux vous connaître. <strong>Répondez simplement à cet e-mail</strong> pour me dire d’où vous nous rejoignez et un domaine de votre vie que vous souhaitez développer intentionnellement.",
+    stay: "Restons en contact :",
+    website: "Site web",
+    closing: "Bienvenue dans une communauté où votre croissance compte.",
+    motto: "Vivre intentionnellement. Aimer intentionnellement. Diriger avec grâce.",
+    signoff: "Avec chaleur,",
+    ps: "P.S. La croissance est encore plus belle en bonne compagnie. Invitez une autre femme à nous rejoindre !",
+    footer:
+      "Vous recevez ce message car vous avez rejoint la communauté Intentional Woman. Vous pouvez vous désinscrire à tout moment en répondant « désinscription ».",
+  },
+};
+
+function welcomeBlock(c: WelcomeCopy, first: string) {
+  return (
+    p(esc(c.hello(first))) +
+    c.paras.map((x) => p(x)).join("") +
+    p(esc(c.looking)) +
+    `<ul style="margin:0 0 18px;padding-left:20px;">${c.bullets
+      .map((b) => `<li style="margin:0 0 8px;">${esc(b)}</li>`)
+      .join("")}</ul>` +
+    `<div style="background:${MIST};border-left:4px solid ${GOLD};border-radius:6px;padding:14px 18px;margin:0 0 20px;">${c.reply}</div>` +
+    p(`<strong>${esc(c.stay)}</strong><br>
+      ${esc(c.website)}: <a href="${SITE_URL}" style="color:${PURPLE};">www.iwomanlife.com</a><br>
+      Facebook: <a href="${FACEBOOK}" style="color:${PURPLE};">Intentional Woman</a><br>
+      Instagram: <a href="${INSTAGRAM}" style="color:${PURPLE};">@iwoman.life</a>`) +
+    p(esc(c.closing)) +
+    `<p style="margin:0 0 20px;font-family:Georgia,'Times New Roman',serif;font-size:18px;font-style:italic;color:${PURPLE};">${esc(c.motto)}</p>` +
+    p(`${esc(c.signoff)}<br><strong>Antoinette N. Munkep</strong><br>Founder, Intentional Woman<br><span style="color:#7a5c93;">Empowering Women to Thrive</span>`) +
+    `<p style="margin:18px 0 0;font-size:14px;color:#6b5a7a;">${esc(c.ps)}</p>`
+  );
+}
+
+/** Welcome letter from the founder, in the member's preferred language. */
+export function welcomeEmail(firstName: string, language: "en" | "fr" | "both"): Rendered {
+  const first = firstName.trim() || "friend";
+  const primary = language === "fr" ? "fr" : "en";
+  const c = WELCOME[primary];
+  let body = welcomeBlock(c, first);
+  if (language === "both") {
+    body += `<hr style="border:0;border-top:2px solid ${GOLD};margin:32px 0 24px;">` + welcomeBlock(WELCOME.fr, first);
+  }
+  const subject =
+    language === "fr"
+      ? "Bienvenue, Femme Intentionnelle. Vous êtes chez vous 💛"
+      : "Welcome, Intentional Woman. You belong here 💛";
+  const text = [c.hello(first), ...c.paras.map((x) => x.replace(/<[^>]+>/g, "")), c.looking, ...c.bullets.map((b) => `- ${b}`), c.reply.replace(/<[^>]+>/g, ""), `${c.stay}
+www.iwomanlife.com
+Facebook: Intentional Woman
+Instagram: @iwoman.life`, c.closing, c.motto, `${c.signoff}
+Antoinette N. Munkep
+Founder, Intentional Woman
+Empowering Women to Thrive`, c.ps].join("\n\n");
+  return {
+    subject,
+    html: shell({
+      preheader: c.paras[0],
+      eyebrow: language === "fr" ? "Bienvenue dans la communauté" : "Welcome to the community",
+      title: c.title(first),
+      body,
+      cta: { label: language === "fr" ? "Visiter le site" : "Visit our website", href: SITE_URL },
+      footerNote: c.footer,
+    }),
+    text,
+  };
+}
+
+export type NewMemberInput = {
+  memberId: string;
+  name: string;
+  email: string;
+  whatsapp?: string;
+  location: string;
+  age?: string;
+  season?: string;
+  interests: string;
+  engagement?: string;
+  language: string;
+  source?: string;
+  consentEmail: boolean;
+  consentWhatsapp: boolean;
+};
+
+/** Alert to the owner for every new community member. */
+export function newMemberOwnerEmail(m: NewMemberInput): Rendered {
+  const rows: [string, string | undefined][] = [
+    ["Member ID", m.memberId],
+    ["Name", m.name],
+    ["Email", m.email],
+    ["WhatsApp", m.whatsapp],
+    ["Location", m.location],
+    ["Age range", m.age],
+    ["Professional season", m.season],
+    ["Growth areas", m.interests],
+    ["Wants to engage via", m.engagement],
+    ["Language", m.language],
+    ["Heard about us via", m.source],
+    ["Email consent", m.consentEmail ? "Yes" : "No"],
+    ["WhatsApp consent", m.consentWhatsapp ? "Yes" : "No"],
+  ];
+  return {
+    subject: `New community member: ${m.name} (${m.memberId})`,
+    html: shell({
+      preheader: `${m.name} from ${m.location} just joined the community.`,
+      eyebrow: "New member",
+      title: `${m.name} just joined`,
+      body: detailsTable(rows) + p(`Reply to this email to welcome ${esc(m.name)} personally.`),
+      footerNote: "Internal notification from the Intentional Woman website.",
+    }),
+    text: `New community member\n\n${textRows(rows)}`,
   };
 }

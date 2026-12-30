@@ -90,3 +90,61 @@ export async function getGift(externalId: string): Promise<GiftRow | null> {
   const rows = (await res.json().catch(() => [])) as GiftRow[];
   return rows[0] ?? null;
 }
+
+export type MemberRow = {
+  first_name: string;
+  last_name: string;
+  email: string;
+  whatsapp?: string;
+  country: string;
+  city: string;
+  age_range?: string;
+  professional_status?: string;
+  interests: string[];
+  engagement: string[];
+  preferred_language: string;
+  source?: string;
+  form_language?: string;
+  consent_email: boolean;
+  consent_whatsapp: boolean;
+  consented_at: string;
+};
+
+/** Inserts a member. Duplicate emails (case-insensitive) are rejected by a unique index. */
+export async function insertMember(
+  row: MemberRow,
+): Promise<{ status: "ok"; memberId: string } | { status: "duplicate" } | { status: "error" }> {
+  const c = config();
+  if (!c) return { status: "error" };
+  try {
+    const res = await fetch(`${c.url}/rest/v1/members?select=member_id`, {
+      method: "POST",
+      headers: {
+        apikey: c.key,
+        Authorization: `Bearer ${c.key}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify(row),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (res.status === 409) return { status: "duplicate" };
+    if (!res.ok) {
+      console.error("Supabase member insert failed", res.status, await res.text().catch(() => ""));
+      return { status: "error" };
+    }
+    const rows = (await res.json().catch(() => [])) as { member_id: string }[];
+    return { status: "ok", memberId: rows[0]?.member_id ?? "" };
+  } catch (err) {
+    console.error("Supabase member error", err);
+    return { status: "error" };
+  }
+}
+
+export async function markWelcomeSent(memberId: string): Promise<void> {
+  await rest(`members?member_id=eq.${encodeURIComponent(memberId)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ welcome_email_sent: true }),
+  });
+}

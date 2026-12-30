@@ -103,7 +103,7 @@ export function ContactDirectLine() {
         aria-hidden
       >
         <Image
-          src="/images/iwoman-logo.jpeg"
+          src="/images/iwoman-logo.png"
           alt=""
           width={720}
           height={720}
